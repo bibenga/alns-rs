@@ -1,4 +1,4 @@
-use rand::rngs::StdRng;
+use rand::make_rng;
 use rand_core::Rng;
 use std::error::Error;
 use std::fmt;
@@ -146,5 +146,150 @@ impl fmt::Display for OperatorCounts {
             Outcome::Reject,
             self[Outcome::Reject],
         )
+    }
+}
+
+pub type Listener<S> = Box<dyn FnMut(Outcome, &S) -> Result<(), Box<dyn Error>>>;
+
+pub struct Alns<S: State> {
+    rnd: Box<dyn Rng>,
+    collect_objectives: bool,
+    listener: Option<Listener<S>>,
+    destroy_operators: Vec<Box<dyn Operator<S>>>,
+    repair_operators: Vec<Box<dyn Operator<S>>>,
+}
+
+impl<S: State> Alns<S> {
+    pub fn new(
+        rnd: impl Rng + 'static,
+        destroy_operators: Vec<Box<dyn Operator<S>>>,
+        repair_operators: Vec<Box<dyn Operator<S>>>,
+    ) -> Self {
+        Self {
+            rnd: Box::new(rnd),
+            collect_objectives: false,
+            listener: None,
+            destroy_operators,
+            repair_operators,
+        }
+    }
+
+    /// Like [`Alns::new`], with a generator seeded from OS entropy.
+    pub fn new_default(
+        destroy_operators: Vec<Box<dyn Operator<S>>>,
+        repair_operators: Vec<Box<dyn Operator<S>>>,
+    ) -> Self {
+        let rng: rand::rngs::SmallRng = make_rng();
+        Self::new(rng, destroy_operators, repair_operators)
+    }
+}
+
+impl<S: State + Clone> Alns<S> {
+    pub fn iterate(
+        &mut self,
+        init_sol: S,
+        select_op: &mut dyn OperatorSelectionScheme<S>,
+        accept: &mut dyn AcceptanceCriterion<S>,
+        stop: &mut dyn StoppingCriterion<S>,
+    ) -> Result<(S, Statistics), Box<dyn Error>> {
+        if self.destroy_operators.is_empty() || self.repair_operators.is_empty() {
+            panic!("Missing destroy or repair operators.");
+        }
+
+        let mut curr = init_sol.clone();
+        let mut best = init_sol;
+
+        // info!(objective = best.objective(), "Initial solution objective");
+
+        let mut stats = Statistics::new(self.destroy_operators.len(), self.repair_operators.len());
+
+        let started = Instant::now();
+        if self.collect_objectives {
+            stats.collect_objective(Duration::ZERO, best.objective());
+        }
+
+        loop {
+            if stop.is_done(&mut *self.rnd, &best, &curr)? {
+                break;
+            }
+
+            let (d_idx, r_idx) = select_op.select(&mut *self.rnd, &best, &curr)?;
+
+            // debug!(destroy = d_idx, repair = r_idx, "Selected operators");
+
+            let destroyed = self.destroy_operators[d_idx].apply(&curr, &mut *self.rnd)?;
+            let cand = self.repair_operators[r_idx].apply(&destroyed, &mut *self.rnd)?;
+
+            let outcome = self.eval_cand(accept, &best, &curr, &cand)?;
+
+            select_op.update(&cand, d_idx, r_idx, outcome)?;
+
+            match outcome {
+                Outcome::Best => {
+                    best = cand.clone();
+                    curr = cand;
+                }
+                Outcome::Reject => {}
+                Outcome::Better | Outcome::Accept => curr = cand,
+            }
+
+            stats.iteration_count += 1;
+            if self.collect_objectives {
+                stats.collect_objective(started.elapsed(), curr.objective());
+            }
+            stats.collect_operators(d_idx, r_idx, outcome);
+        }
+        stats.total_runtime = started.elapsed();
+
+        // info!(
+        //     duration = ?stats.total_runtime,
+        //     best = best.objective(),
+        //     "Finished iterating"
+        // );
+
+        Ok((best, stats))
+    }
+
+    fn eval_cand(
+        &mut self,
+        accept: &mut dyn AcceptanceCriterion<S>,
+        best: &S,
+        curr: &S,
+        cand: &S,
+    ) -> Result<Outcome, Box<dyn Error>> {
+        let outcome = self.determine_outcome(accept, best, curr, cand)?;
+
+        if let Some(listener) = self.listener.as_mut() {
+            listener(outcome, cand)?;
+        }
+
+        Ok(outcome)
+    }
+
+    fn determine_outcome(
+        &mut self,
+        accept: &mut dyn AcceptanceCriterion<S>,
+        best: &S,
+        curr: &S,
+        cand: &S,
+    ) -> Result<Outcome, Box<dyn Error>> {
+        let mut outcome = Outcome::Reject;
+
+        if accept.accept(&mut *self.rnd, best, curr, cand)? {
+            // accept candidate
+            outcome = Outcome::Accept;
+
+            if cand.objective() < curr.objective() {
+                outcome = Outcome::Better;
+            }
+        }
+
+        if cand.objective() < best.objective() {
+            // candidate is new best
+            outcome = Outcome::Best;
+            // info!(objective = cand.objective(), "New best solution");
+        }
+
+        Ok(outcome)
     }
 }
