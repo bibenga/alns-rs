@@ -2,6 +2,7 @@ use crate::{AcceptanceCriterion, State};
 use rand::Rng;
 use std::error::Error;
 
+#[derive(Default)]
 pub struct HillClimbing;
 
 impl HillClimbing {

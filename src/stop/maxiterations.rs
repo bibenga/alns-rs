@@ -3,7 +3,7 @@ use rand::Rng;
 use std::error::Error;
 
 pub struct MaxIterations {
-    pub max_iterations: usize,
+    max_iterations: usize,
     current_iteration: usize,
 }
 
