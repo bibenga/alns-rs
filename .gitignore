@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 .DS_Store
 .devcontainer/
+perf.data
+perf.data.*
+flamegraph.svg
