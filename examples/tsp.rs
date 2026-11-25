@@ -5,6 +5,7 @@ use alns::{Alns, Operator, State};
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
+use rustc_hash::FxHashMap;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::error::Error;
@@ -268,7 +269,7 @@ fn euclidean(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
 struct TspState {
     nodes: Arc<Vec<usize>>,
     dists: Arc<Vec<Vec<f64>>>,
-    edges: HashMap<usize, usize>,
+    edges: FxHashMap<usize, usize>,
     objective_cache: Cell<f64>,
 }
 
@@ -277,7 +278,7 @@ impl TspState {
         Self {
             nodes: Arc::new(nodes),
             dists: Arc::new(dists),
-            edges: HashMap::new(),
+            edges: FxHashMap::default(),
             objective_cache: Cell::new(f64::NAN),
         }
     }
