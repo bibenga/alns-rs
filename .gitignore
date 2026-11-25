@@ -25,6 +25,7 @@ rustc-ice-*.txt
 
 .DS_Store
 .devcontainer/
+.vscode/
 perf.data
 perf.data.*
 flamegraph.svg
