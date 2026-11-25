@@ -1,19 +1,14 @@
-
-use std::cmp::Ordering;
-use std::collections::HashMap;
-use std::error::Error;
-use std::fs::{self, File};
-use std::io::{BufWriter, Write};
-use std::time::Duration;
-
-use rand::seq::SliceRandom;
-use rand::rngs::StdRng;
-use rand::{Rng, RngExt, SeedableRng};
-
 use alns::accept::hillclimbing::HillClimbing;
 use alns::select::roulettewheel::RouletteWheel;
 use alns::stop::maxiterations::MaxIterations;
 use alns::{Alns, Operator, State};
+use rand::rngs::StdRng;
+use rand::seq::SliceRandom;
+use rand::{Rng, RngExt, SeedableRng};
+use std::collections::HashMap;
+use std::error::Error;
+use std::fs::File;
+use std::io::{BufWriter, Write};
 
 // https://alns.readthedocs.io/en/latest/examples/travelling_salesman_problem.html
 
@@ -30,11 +25,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("optimal solution: 564");
     println!("initial solution: {:.4}", init_sol.objective());
 
-    let destroy_operator_names = [
-        "randomRemoval",
-        "pathRemoval",
-        "worstRemoval",
-    ];
+    let destroy_operator_names = ["randomRemoval", "pathRemoval", "worstRemoval"];
 
     let destroy_operators: Vec<Box<dyn Operator<TspState>>> = vec![
         Box::new(random_removal),
@@ -44,9 +35,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let repair_operator_names = ["greedyRepair"];
 
-    let repair_operators: Vec<Box<dyn Operator<TspState>>> = vec![
-        Box::new(greedy_repair),
-    ];
+    let repair_operators: Vec<Box<dyn Operator<TspState>>> = vec![Box::new(greedy_repair)];
 
     let mut sel = RouletteWheel::new(
         [3.0, 2.0, 1.0, 0.5],
@@ -59,34 +48,22 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut accept = HillClimbing::new();
     let mut stop = MaxIterations::new(2000);
 
-    let mut alns = Alns::new(
-        rnd,
-        destroy_operators,
-        repair_operators,
-    );
+    let mut alns = Alns::new(rnd, destroy_operators, repair_operators);
 
-    let (best, stat) = alns.iterate(
-        init_sol,
-        &mut sel,
-        &mut accept,
-        &mut stop,
-    )?;
+    let (best, stat) = alns.iterate(init_sol, &mut sel, &mut accept, &mut stop)?;
 
     println!("best solution: {:.4}", best.objective());
 
     println!(
         "statistics: IterationCount={}; TotalRuntime={:?}",
-        stat.iteration_count,
-        stat.total_runtime,
+        stat.iteration_count, stat.total_runtime,
     );
 
     println!("  destroy operators");
     for (i, name) in destroy_operator_names.iter().enumerate() {
         println!(
             "    {}: {:>14}; {:?}",
-            i,
-            name,
-            stat.destroy_operator_counts[i],
+            i, name, stat.destroy_operator_counts[i],
         );
     }
 
@@ -94,9 +71,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     for (i, name) in repair_operator_names.iter().enumerate() {
         println!(
             "    {}: {:>14}; {:?}",
-            i,
-            name,
-            stat.repair_operator_counts[i],
+            i, name, stat.repair_operator_counts[i],
         );
     }
 
@@ -106,9 +81,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         for (i, record) in stat.objectives.iter().enumerate() {
             println!(
                 "{:4}: {:>12?} - {:.4}",
-                i,
-                record.elapsed_time,
-                record.objective,
+                i, record.elapsed_time, record.objective,
             );
         }
     } else {
@@ -334,11 +307,7 @@ impl State for TspState {
     }
 }
 
-
-fn greedy_repair(
-    state: &TspState,
-    rnd: &mut dyn Rng,
-) -> Result<TspState, Box<dyn Error>> {
+fn greedy_repair(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut current = state.clone_state();
 
     let mut visited = vec![false; current.nodes.len()];
@@ -355,33 +324,24 @@ fn greedy_repair(
             .iter()
             .copied()
             .find(|other| !current.edges.contains_key(other))
-            .ok_or_else(|| {
-                std::io::Error::other("node not found")
-            })?;
+            .ok_or_else(|| std::io::Error::other("node not found"))?;
 
         let unvisited: Vec<usize> = current
             .nodes
             .iter()
             .copied()
             .filter(|&other| {
-                other != node
-                    && !visited[other]
-                    && !would_form_subcycle(node, other, &current)
+                other != node && !visited[other] && !would_form_subcycle(node, other, &current)
             })
             .collect();
 
         if unvisited.is_empty() {
-            return Err(
-                std::io::Error::other("unvisited is empty").into()
-            );
+            return Err(std::io::Error::other("unvisited is empty").into());
         }
 
         let nearest = *unvisited
             .iter()
-            .min_by(|&&a, &&b| {
-                current.dists[node][a]
-                    .total_cmp(&current.dists[node][b])
-            })
+            .min_by(|&&a, &&b| current.dists[node][a].total_cmp(&current.dists[node][b]))
             .unwrap();
 
         current.edges.insert(node, nearest);
@@ -391,11 +351,7 @@ fn greedy_repair(
     Ok(current)
 }
 
-fn would_form_subcycle(
-    from_node: usize,
-    mut to_node: usize,
-    state: &TspState,
-) -> bool {
+fn would_form_subcycle(from_node: usize, mut to_node: usize, state: &TspState) -> bool {
     for step in 1..state.nodes.len() {
         let Some(&next) = state.edges.get(&to_node) else {
             return false;
@@ -420,17 +376,10 @@ const DEGREE_OF_DESTRUCTION: f64 = 0.1;
 fn edges_to_remove(state: &TspState) -> usize {
     let n = (state.edges.len() as f64 * DEGREE_OF_DESTRUCTION) as usize;
 
-    if n == 0 {
-        1
-    } else {
-        n
-    }
+    if n == 0 { 1 } else { n }
 }
 
-fn random_removal(
-    state: &TspState,
-    rnd: &mut dyn Rng,
-) -> Result<TspState, Box<dyn Error>> {
+fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.clone_state();
 
     let to_remove = edges_to_remove(&destroyed);
@@ -449,10 +398,7 @@ fn random_removal(
     Ok(destroyed)
 }
 
-fn path_removal(
-    state: &TspState,
-    rnd: &mut dyn Rng,
-) -> Result<TspState, Box<dyn Error>> {
+fn path_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.clone_state();
 
     let node_idx = rnd.random_range(0..destroyed.nodes.len());
@@ -461,9 +407,10 @@ fn path_removal(
     let to_remove = edges_to_remove(&destroyed);
 
     for _ in 0..to_remove {
-        let next_node = destroyed.edges.remove(&node).ok_or_else(|| {
-            std::io::Error::other("edge not found during path removal")
-        })?;
+        let next_node = destroyed
+            .edges
+            .remove(&node)
+            .ok_or_else(|| std::io::Error::other("edge not found during path removal"))?;
 
         node = next_node;
     }
@@ -471,10 +418,7 @@ fn path_removal(
     Ok(destroyed)
 }
 
-fn worst_removal(
-    state: &TspState,
-    _rnd: &mut dyn Rng,
-) -> Result<TspState, Box<dyn Error>> {
+fn worst_removal(state: &TspState, _rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.clone_state();
 
     let mut worst_edges = destroyed.nodes.clone();
@@ -496,7 +440,6 @@ fn worst_removal(
     Ok(destroyed)
 }
 
-
 fn write_dot_file(
     filename: &str,
     nodes: &[[f64; 2]],
@@ -504,30 +447,15 @@ fn write_dot_file(
 ) -> Result<(), Box<dyn Error>> {
     const K: f64 = 3.0;
 
-    let nodes: Vec<[f64; 2]> = nodes
-        .iter()
-        .map(|n| [n[0] * K, n[1] * K])
-        .collect();
+    let nodes: Vec<[f64; 2]> = nodes.iter().map(|n| [n[0] * K, n[1] * K]).collect();
 
-    let min_x = nodes
-        .iter()
-        .map(|n| n[0])
-        .fold(f64::INFINITY, f64::min);
+    let min_x = nodes.iter().map(|n| n[0]).fold(f64::INFINITY, f64::min);
 
-    let min_y = nodes
-        .iter()
-        .map(|n| n[1])
-        .fold(f64::INFINITY, f64::min);
+    let min_y = nodes.iter().map(|n| n[1]).fold(f64::INFINITY, f64::min);
 
-    let max_x = nodes
-        .iter()
-        .map(|n| n[0])
-        .fold(f64::NEG_INFINITY, f64::max);
+    let max_x = nodes.iter().map(|n| n[0]).fold(f64::NEG_INFINITY, f64::max);
 
-    let max_y = nodes
-        .iter()
-        .map(|n| n[1])
-        .fold(f64::NEG_INFINITY, f64::max);
+    let max_y = nodes.iter().map(|n| n[1]).fold(f64::NEG_INFINITY, f64::max);
 
     let width = max_x - min_x;
     let height = max_y - min_y;
@@ -545,10 +473,7 @@ fn write_dot_file(
 
     writeln!(f, "digraph G {{")?;
 
-    writeln!(
-        f,
-        "  graph [size=\"{width},{height}!\", dpi=20.0];"
-    )?;
+    writeln!(f, "  graph [size=\"{width},{height}!\", dpi=20.0];")?;
 
     let fontsize = 48;
     let node_size = 2;
