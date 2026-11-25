@@ -476,11 +476,9 @@ fn write_dot_file(
 
     let width = max_x - min_x;
     let height = max_y - min_y;
-
     if width == 0.0 {
         return Err(std::io::Error::other("zero width").into());
     }
-
     if height == 0.0 {
         return Err(std::io::Error::other("zero height").into());
     }
