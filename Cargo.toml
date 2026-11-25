@@ -6,3 +6,7 @@ edition = "2024"
 [dependencies]
 rand_core = "0.10"
 rand = "0.10"
+
+[profile.release]
+debug = true
+strip = false
