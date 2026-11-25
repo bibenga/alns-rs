@@ -299,7 +299,6 @@ impl State for TspState {
 
         let mut total = 0.0;
         let mut from = 0;
-
         for _ in 0..self.nodes.len() {
             let Some(&to) = self.edges.get(&from) else {
                 self.objective_cache.set(f64::INFINITY);
@@ -319,6 +318,10 @@ impl State for TspState {
         f64::INFINITY
     }
 }
+
+// -----------------------------------------------------------------------------
+// Repair operators
+// -----------------------------------------------------------------------------
 
 fn greedy_repair(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut current = state.clone_state();
@@ -453,6 +456,10 @@ fn worst_removal(state: &TspState, _rnd: &mut dyn Rng) -> Result<TspState, Box<d
     Ok(destroyed)
 }
 
+// -----------------------------------------------------------------------------
+// Dot file
+// -----------------------------------------------------------------------------
+
 fn write_dot_file(
     filename: &str,
     nodes: &[[f64; 2]],
@@ -463,11 +470,8 @@ fn write_dot_file(
     let nodes: Vec<[f64; 2]> = nodes.iter().map(|n| [n[0] * K, n[1] * K]).collect();
 
     let min_x = nodes.iter().map(|n| n[0]).fold(f64::INFINITY, f64::min);
-
     let min_y = nodes.iter().map(|n| n[1]).fold(f64::INFINITY, f64::min);
-
     let max_x = nodes.iter().map(|n| n[0]).fold(f64::NEG_INFINITY, f64::max);
-
     let max_y = nodes.iter().map(|n| n[1]).fold(f64::NEG_INFINITY, f64::max);
 
     let width = max_x - min_x;
