@@ -6,6 +6,8 @@ edition = "2024"
 [dependencies]
 rand_core = "0.10"
 rand = "0.10"
+
+[dev-dependencies]
 rustc-hash = "2.1"
 
 [profile.release]
