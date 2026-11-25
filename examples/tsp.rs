@@ -62,14 +62,14 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     println!(
         "statistics: IterationCount={}; TotalRuntime={:?}",
-        stat.iteration_count, stat.total_runtime,
+        stat.iteration_count(), stat.total_runtime(),
     );
 
     println!("  destroy operators");
     for (i, name) in destroy_operator_names.iter().enumerate() {
         println!(
             "    {}: {:>14}; {}",
-            i, name, stat.destroy_operator_counts[i],
+            i, name, stat.destroy_operator_counts()[i],
         );
     }
 
@@ -77,14 +77,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     for (i, name) in repair_operator_names.iter().enumerate() {
         println!(
             "    {}: {:>14}; {}",
-            i, name, stat.repair_operator_counts[i],
+            i, name, stat.repair_operator_counts()[i],
         );
     }
 
-    if !stat.objectives.is_empty() {
+    if !stat.objectives().is_empty() {
         println!("objectives");
 
-        for (i, record) in stat.objectives.iter().enumerate() {
+        for (i, record) in stat.objectives().iter().enumerate() {
             println!(
                 "{:4}: {:>12?} - {:.4}",
                 i, record.elapsed_time, record.objective,

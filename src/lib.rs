@@ -92,15 +92,15 @@ where
 /// Statistics collected while running ALNS.
 #[derive(Debug)]
 pub struct Statistics {
-    pub iteration_count: u64,
-    pub total_runtime: Duration,
-    pub objectives: Vec<ObjectiveRecord>,
-    pub destroy_operator_counts: Vec<OperatorCounts>,
-    pub repair_operator_counts: Vec<OperatorCounts>,
+    iteration_count: u64,
+    total_runtime: Duration,
+    objectives: Vec<ObjectiveRecord>,
+    destroy_operator_counts: Vec<OperatorCounts>,
+    repair_operator_counts: Vec<OperatorCounts>,
 }
 
 impl Statistics {
-    pub(crate) fn new(num_destroy: usize, num_repair: usize) -> Self {
+    fn new(num_destroy: usize, num_repair: usize) -> Self {
         Self {
             iteration_count: 0,
             total_runtime: Duration::ZERO,
@@ -110,16 +110,36 @@ impl Statistics {
         }
     }
 
-    pub(crate) fn collect_objective(&mut self, elapsed_time: Duration, objective: f64) {
+    fn collect_objective(&mut self, elapsed_time: Duration, objective: f64) {
         self.objectives.push(ObjectiveRecord {
             elapsed_time,
             objective,
         });
     }
 
-    pub(crate) fn collect_operators(&mut self, d_idx: usize, r_idx: usize, outcome: Outcome) {
+    fn collect_operators(&mut self, d_idx: usize, r_idx: usize, outcome: Outcome) {
         self.destroy_operator_counts[d_idx][outcome] += 1;
         self.repair_operator_counts[r_idx][outcome] += 1;
+    }
+
+    pub fn iteration_count(&self) -> u64 {
+        self.iteration_count
+    }
+
+    pub fn total_runtime(&self) -> Duration {
+        self.total_runtime
+    }
+
+    pub fn objectives(&self) -> &[ObjectiveRecord] {
+        &self.objectives
+    }
+
+    pub fn destroy_operator_counts(&self) -> &[OperatorCounts] {
+        &self.destroy_operator_counts
+    }
+
+    pub fn repair_operator_counts(&self) -> &[OperatorCounts] {
+        &self.repair_operator_counts
     }
 }
 
