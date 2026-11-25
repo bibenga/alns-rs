@@ -280,7 +280,7 @@ impl TspState {
         }
     }
 
-    fn clone_state(&self) -> Self {
+    fn fork(&self) -> Self {
         Self {
             nodes: self.nodes.clone(),
             dists: self.dists.clone(),
@@ -324,7 +324,7 @@ impl State for TspState {
 // -----------------------------------------------------------------------------
 
 fn greedy_repair(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
-    let mut current = state.clone_state();
+    let mut current = state.fork();
 
     let mut visited = vec![false; current.nodes.len()];
 
@@ -396,7 +396,7 @@ fn edges_to_remove(state: &TspState) -> usize {
 }
 
 fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
-    let mut destroyed = state.clone_state();
+    let mut destroyed = state.fork();
 
     let to_remove = edges_to_remove(&destroyed);
 
@@ -415,7 +415,7 @@ fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<d
 }
 
 fn path_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
-    let mut destroyed = state.clone_state();
+    let mut destroyed = state.fork();
 
     let node_idx = rnd.random_range(0..destroyed.nodes.len());
     let mut node = destroyed.nodes[node_idx];
@@ -435,7 +435,7 @@ fn path_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn
 }
 
 fn worst_removal(state: &TspState, _rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
-    let mut destroyed = state.clone_state();
+    let mut destroyed = state.fork();
 
     let mut worst_edges = destroyed.nodes.to_vec();
 
