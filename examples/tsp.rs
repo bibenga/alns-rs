@@ -68,7 +68,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("  destroy operators");
     for (i, name) in destroy_operator_names.iter().enumerate() {
         println!(
-            "    {}: {:>14}; {:?}",
+            "    {}: {:>14}; {}",
             i, name, stat.destroy_operator_counts[i],
         );
     }
@@ -76,7 +76,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("  repair operators");
     for (i, name) in repair_operator_names.iter().enumerate() {
         println!(
-            "    {}: {:>14}; {:?}",
+            "    {}: {:>14}; {}",
             i, name, stat.repair_operator_counts[i],
         );
     }
