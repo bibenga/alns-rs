@@ -464,6 +464,7 @@ fn worst_removal(state: &TspState, _rnd: &mut dyn Rng) -> Result<TspState, Box<d
 // Dot file
 // -----------------------------------------------------------------------------
 
+#[allow(dead_code)]
 fn write_dot_file(
     filename: &str,
     nodes: &[[f64; 2]],
