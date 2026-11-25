@@ -214,7 +214,6 @@ impl<S: State> Alns<S> {
         }
     }
 
-    /// Like [`Alns::new`], with a generator seeded from OS entropy.
     pub fn new_default(
         destroy_operators: Vec<Box<dyn Operator<S>>>,
         repair_operators: Vec<Box<dyn Operator<S>>>,
