@@ -65,6 +65,14 @@ pub trait Operator<S: State> {
     fn apply(&mut self, state: &S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 }
 
+// pub trait DestoryOperator<S: State> {
+//     fn apply(&mut self, state: &S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+// }
+
+// pub trait RepairOperator<S: State> {
+//     fn apply(&mut self, state: &mut S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+// }
+
 impl<S, F> Operator<S> for F
 where
     S: State,
