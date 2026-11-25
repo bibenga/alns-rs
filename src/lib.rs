@@ -9,6 +9,8 @@ pub mod accept;
 pub mod select;
 pub mod stop;
 
+mod math;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Outcome {
     Best = 0,
