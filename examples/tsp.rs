@@ -32,7 +32,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("initial solution: {:.4}", init_sol.objective());
 
     let destroy_operator_names = ["randomRemoval", "pathRemoval", "worstRemoval"];
-
     let destroy_operators: Vec<Box<dyn Operator<TspState>>> = vec![
         Box::new(random_removal),
         Box::new(path_removal),
@@ -40,7 +39,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     ];
 
     let repair_operator_names = ["greedyRepair"];
-
     let repair_operators: Vec<Box<dyn Operator<TspState>>> = vec![Box::new(greedy_repair)];
 
     let mut sel = RouletteWheel::new(
