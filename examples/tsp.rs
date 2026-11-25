@@ -54,20 +54,28 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut alns = Alns::new(rnd, destroy_operators, repair_operators);
 
+    // alns.set_listener(|outcome, state| {
+    //     println!("{}: {}", outcome, state.objective());
+    //     Ok(())
+    // });
+
     let (best, stat) = alns.iterate(init_sol, &mut sel, &mut accept, &mut stop)?;
 
     println!("best solution: {:.4}", best.objective());
 
     println!(
         "statistics: IterationCount={}; TotalRuntime={:?}",
-        stat.iteration_count(), stat.total_runtime(),
+        stat.iteration_count(),
+        stat.total_runtime(),
     );
 
     println!("  destroy operators");
     for (i, name) in destroy_operator_names.iter().enumerate() {
         println!(
             "    {}: {:>14}; {}",
-            i, name, stat.destroy_operator_counts()[i],
+            i,
+            name,
+            stat.destroy_operator_counts()[i],
         );
     }
 
@@ -75,7 +83,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     for (i, name) in repair_operator_names.iter().enumerate() {
         println!(
             "    {}: {:>14}; {}",
-            i, name, stat.repair_operator_counts()[i],
+            i,
+            name,
+            stat.repair_operator_counts()[i],
         );
     }
 

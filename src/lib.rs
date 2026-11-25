@@ -224,6 +224,17 @@ impl<S: State> Alns<S> {
 }
 
 impl<S: State + Clone> Alns<S> {
+    pub fn set_listener(
+        &mut self,
+        f: impl FnMut(Outcome, &S) -> Result<(), Box<dyn Error>> + 'static,
+    ) {
+        self.listener = Some(Box::new(f));
+    }
+
+    pub fn clear_listener(&mut self) {
+        self.listener = None;
+    }
+
     pub fn iterate(
         &mut self,
         init_sol: S,
