@@ -14,6 +14,8 @@ use std::sync::Arc;
 
 // https://alns.readthedocs.io/en/latest/examples/travelling_salesman_problem.html
 
+// cargo flamegraph --release --example tsp
+
 fn main() -> Result<(), Box<dyn Error>> {
     let dists = dists(COORDS);
 
