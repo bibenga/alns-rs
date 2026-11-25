@@ -7,6 +7,7 @@ use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
 use rustc_hash::FxHashMap;
 use std::cell::Cell;
+use std::cmp::max;
 use std::collections::HashMap;
 use std::error::Error;
 use std::fs::File;
@@ -394,8 +395,8 @@ const DEGREE_OF_DESTRUCTION: f64 = 0.1;
 
 fn edges_to_remove(state: &TspState) -> usize {
     let n = (state.edges.len() as f64 * DEGREE_OF_DESTRUCTION) as usize;
-
-    if n == 0 { 1 } else { n }
+    // if n == 0 { 1 } else { n }
+    max(n, 1)
 }
 
 fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
