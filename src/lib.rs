@@ -94,16 +94,18 @@ where
 pub struct Statistics {
     iteration_count: u64,
     total_runtime: Duration,
+    collect_objectives: bool,
     objectives: Vec<ObjectiveRecord>,
     destroy_operator_counts: Vec<OperatorCounts>,
     repair_operator_counts: Vec<OperatorCounts>,
 }
 
 impl Statistics {
-    fn new(num_destroy: usize, num_repair: usize) -> Self {
+    fn new(collect_objectives: bool, num_destroy: usize, num_repair: usize) -> Self {
         Self {
             iteration_count: 0,
             total_runtime: Duration::ZERO,
+            collect_objectives: collect_objectives,
             objectives: Vec::new(),
             destroy_operator_counts: vec![OperatorCounts::default(); num_destroy],
             repair_operator_counts: vec![OperatorCounts::default(); num_repair],
@@ -128,6 +130,10 @@ impl Statistics {
 
     pub fn total_runtime(&self) -> Duration {
         self.total_runtime
+    }
+
+    pub fn collect_objectives(&self) -> bool {
+        self.collect_objectives
     }
 
     pub fn objectives(&self) -> &[ObjectiveRecord] {
@@ -235,7 +241,11 @@ impl<S: State + Clone> Alns<S> {
 
         // info!(objective = best.objective(), "Initial solution objective");
 
-        let mut stats = Statistics::new(self.destroy_operators.len(), self.repair_operators.len());
+        let mut stats = Statistics::new(
+            self.collect_objectives,
+            self.destroy_operators.len(),
+            self.repair_operators.len(),
+        );
 
         let started = Instant::now();
         if self.collect_objectives {
