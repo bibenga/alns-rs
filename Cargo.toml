@@ -13,3 +13,7 @@ rustc-hash = "2.1"
 [profile.release]
 debug = true
 strip = false
+
+[lints.rust]
+unsafe_code = "forbid"
+# missing_docs = "warn"
