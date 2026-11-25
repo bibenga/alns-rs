@@ -90,7 +90,7 @@ where
 }
 
 /// Statistics collected while running ALNS.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug)]
 pub struct Statistics {
     pub iteration_count: u64,
     pub total_runtime: Duration,
@@ -104,7 +104,7 @@ impl Statistics {
         Self {
             iteration_count: 0,
             total_runtime: Duration::ZERO,
-            objectives: Vec::with_capacity(128),
+            objectives: Vec::new(),
             destroy_operator_counts: vec![OperatorCounts::default(); num_destroy],
             repair_operator_counts: vec![OperatorCounts::default(); num_repair],
         }
@@ -123,13 +123,13 @@ impl Statistics {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug)]
 pub struct ObjectiveRecord {
     pub elapsed_time: Duration,
     pub objective: f64,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Default)]
 pub struct OperatorCounts([u64; 4]);
 
 impl Index<Outcome> for OperatorCounts {
