@@ -5,6 +5,10 @@ use std::fmt;
 use std::ops::{Index, IndexMut};
 use std::time::{Duration, Instant};
 
+pub mod accept;
+pub mod select;
+pub mod stop;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Outcome {
     Best = 0,
