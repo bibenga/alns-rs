@@ -105,7 +105,7 @@ impl Statistics {
         Self {
             iteration_count: 0,
             total_runtime: Duration::ZERO,
-            collect_objectives: collect_objectives,
+            collect_objectives,
             objectives: Vec::new(),
             destroy_operator_counts: vec![OperatorCounts::default(); num_destroy],
             repair_operator_counts: vec![OperatorCounts::default(); num_repair],
