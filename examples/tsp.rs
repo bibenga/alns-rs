@@ -5,10 +5,12 @@ use alns::{Alns, Operator, State};
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::error::Error;
 use std::fs::File;
 use std::io::{BufWriter, Write};
+use std::sync::Arc;
 
 // https://alns.readthedocs.io/en/latest/examples/travelling_salesman_problem.html
 
@@ -262,36 +264,45 @@ fn euclidean(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
 
 #[derive(Clone)]
 struct TspState {
-    nodes: Vec<usize>,
+    nodes: Arc<Vec<usize>>,
+    dists: Arc<Vec<Vec<f64>>>,
     edges: HashMap<usize, usize>,
-    dists: Vec<Vec<f64>>,
+    objective_cache: Cell<f64>,
 }
 
 impl TspState {
     fn new(nodes: Vec<usize>, dists: Vec<Vec<f64>>) -> Self {
         Self {
-            nodes,
+            nodes: Arc::new(nodes),
+            dists: Arc::new(dists),
             edges: HashMap::new(),
-            dists,
+            objective_cache: Cell::new(f64::NAN),
         }
     }
 
     fn clone_state(&self) -> Self {
         Self {
             nodes: self.nodes.clone(),
-            edges: self.edges.clone(),
             dists: self.dists.clone(),
+            edges: self.edges.clone(),
+            objective_cache: Cell::new(f64::NAN),
         }
     }
 }
 
 impl State for TspState {
     fn objective(&self) -> f64 {
+        let cached = self.objective_cache.get();
+        if !cached.is_nan() {
+            return cached;
+        }
+
         let mut total = 0.0;
         let mut from = 0;
 
         for _ in 0..self.nodes.len() {
             let Some(&to) = self.edges.get(&from) else {
+                self.objective_cache.set(f64::INFINITY);
                 return f64::INFINITY;
             };
 
@@ -299,10 +310,12 @@ impl State for TspState {
             from = to;
 
             if from == 0 {
+                self.objective_cache.set(total);
                 return total;
             }
         }
 
+        self.objective_cache.set(f64::INFINITY);
         f64::INFINITY
     }
 }
@@ -316,7 +329,7 @@ fn greedy_repair(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dy
         visited[v] = true;
     }
 
-    let mut nodes = current.nodes.clone();
+    let mut nodes = current.nodes.to_vec();
     nodes.shuffle(rnd);
 
     while current.edges.len() != current.nodes.len() {
@@ -421,7 +434,7 @@ fn path_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn
 fn worst_removal(state: &TspState, _rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.clone_state();
 
-    let mut worst_edges = destroyed.nodes.clone();
+    let mut worst_edges = destroyed.nodes.to_vec();
 
     worst_edges.sort_by(|&a, &b| {
         let dist_a = destroyed.dists[a][destroyed.edges[&a]];
