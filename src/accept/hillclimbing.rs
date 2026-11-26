@@ -1,5 +1,5 @@
 use crate::{AcceptanceCriterion, State};
-use rand::Rng;
+use rand_core::Rng;
 use std::error::Error;
 
 #[derive(Default)]

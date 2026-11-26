@@ -1,6 +1,6 @@
 use crate::math::weighted_random_index;
 use crate::{OperatorSelectionScheme, Outcome, State};
-use rand::Rng;
+use rand_core::Rng;
 use std::error::Error;
 
 pub struct RouletteWheel {

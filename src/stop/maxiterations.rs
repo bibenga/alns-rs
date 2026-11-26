@@ -1,5 +1,5 @@
 use crate::{State, StoppingCriterion};
-use rand::Rng;
+use rand_core::Rng;
 use std::error::Error;
 
 pub struct MaxIterations {
