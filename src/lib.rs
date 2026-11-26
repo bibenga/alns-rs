@@ -79,14 +79,6 @@ where
     }
 }
 
-// pub trait DestoryOperator<S: State> {
-//     fn apply(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
-// }
-
-// pub trait RepairOperator<S: State> {
-//     fn apply(&mut self, state: &mut S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
-// }
-
 /// Statistics collected while running ALNS.
 #[derive(Debug)]
 pub struct Statistics {
