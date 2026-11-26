@@ -63,6 +63,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     //     Ok(())
     // });
 
+    // alns.set_listener(DebugListener::new());
+
     let (best, stat) = alns.iterate(init_sol, &mut sel, &mut accept, &mut stop)?;
 
     println!("best solution: {:.4}", best.objective());

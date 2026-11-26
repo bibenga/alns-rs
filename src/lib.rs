@@ -202,6 +202,31 @@ where
     }
 }
 
+pub struct DebugListener {
+    count: u64,
+    best_count: u64,
+}
+
+impl DebugListener {
+    pub fn new() -> Self {
+        Self {
+            count: 0,
+            best_count: 0,
+        }
+    }
+}
+
+impl<S: State> Listener<S> for DebugListener {
+    fn on_outcome(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>> {
+        self.count += 1;
+        if outcome == Outcome::Best {
+            self.best_count += 1;
+            println!("{} #{}/{}: {}", outcome, self.best_count, self.count, state.objective());
+        }
+        Ok(())
+    }
+}
+
 pub struct Alns<S: State> {
     rnd: Box<dyn Rng>,
     collect_objectives: bool,
