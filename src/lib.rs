@@ -246,7 +246,16 @@ pub struct Alns<S: State> {
 }
 
 impl<S: State> Alns<S> {
-    pub fn new(
+    pub fn new() -> Self {
+        Self {
+            collect_objectives: false,
+            listener: None,
+            destroy_operators: Vec::new(),
+            repair_operators: Vec::new(),
+        }
+    }
+
+    pub fn new_with_operators(
         destroy_operators: Vec<Box<dyn DestroyOperator<S>>>,
         repair_operators: Vec<Box<dyn RepairOperator<S>>>,
     ) -> Self {
@@ -260,6 +269,10 @@ impl<S: State> Alns<S> {
 }
 
 impl<S: State> Alns<S> {
+    pub fn enable_objective_collecting(&mut self) {
+        self.collect_objectives = true;
+    }
+
     pub fn add_destroy_operator<O: DestroyOperator<S> + 'static>(&mut self, operator: O) {
         self.destroy_operators.push(Box::new(operator));
     }

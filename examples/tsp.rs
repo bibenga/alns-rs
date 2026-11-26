@@ -52,7 +52,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut stop = MaxIterations::new(2000);
 
-    let mut alns = Alns::new(destroy_operators, repair_operators);
+    let mut alns = Alns::new_with_operators(destroy_operators, repair_operators);
 
     // alns.add_destroy_operator(random_removal);
     // alns.add_destroy_operator(path_removal);
