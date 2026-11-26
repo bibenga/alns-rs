@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let repair_operator_names = ["greedyRepair"];
     let repair_operators: Vec<Box<dyn RepairOperator<TspState>>> = vec![Box::new(greedy_repair)];
 
-    let mut sel = RouletteWheel::new(
+    let mut select = RouletteWheel::new(
         [3.0, 2.0, 1.0, 0.5],
         0.8,
         destroy_operators.len(),
@@ -49,9 +49,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     )?;
 
     let mut accept = HillClimbing::new();
+
     let mut stop = MaxIterations::new(2000);
 
-    let mut alns = Alns::new(rng, destroy_operators, repair_operators);
+    let mut alns = Alns::new(destroy_operators, repair_operators);
 
     // alns.add_destroy_operator(random_removal);
     // alns.add_destroy_operator(path_removal);
@@ -64,7 +65,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // alns.set_listener(DebugListener::new());
 
-    let (best, stat) = alns.iterate(init_sol, &mut sel, &mut accept, &mut stop)?;
+    let (best, stat) = alns.iterate(&init_sol, &mut select, &mut accept, &mut stop, &mut rng)?;
 
     println!("best solution: {:.4}", best.objective());
 
