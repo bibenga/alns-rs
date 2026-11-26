@@ -287,19 +287,14 @@ impl<S: State> Alns<S> {
         self.listener = Some(Box::new(listener));
     }
 
-    pub fn iterate<Select, Accept, Stop>(
+    pub fn iterate(
         &mut self,
         init_sol: &S,
-        select: &mut Select,
-        accept: &mut Accept,
-        stop: &mut Stop,
+        select: &mut dyn OperatorSelectionScheme<S>,
+        accept: &mut dyn AcceptanceCriterion<S>,
+        stop: &mut dyn StoppingCriterion<S>,
         rng: &mut dyn Rng,
-    ) -> Result<(S, Statistics), Box<dyn Error>>
-    where
-        Select: OperatorSelectionScheme<S>,
-        Accept: AcceptanceCriterion<S>,
-        Stop: StoppingCriterion<S>,
-    {
+    ) -> Result<(S, Statistics), Box<dyn Error>> {
         if self.destroy_operators.is_empty() || self.repair_operators.is_empty() {
             panic!("Missing destroy or repair operators.");
         }
@@ -368,15 +363,12 @@ impl<S: State> Alns<S> {
 
     // fn eval_cand<Accept>(
     //     &mut self,
-    //     accept: &mut Accept,
+    //     accept: &mut dyn AcceptanceCriterion<S>,
     //     best: &S,
     //     curr: &S,
     //     cand: &S,
     //     rng: &mut dyn Rng,
-    // ) -> Result<Outcome, Box<dyn Error>>
-    // where
-    //     Accept: AcceptanceCriterion<S>,
-    // {
+    // ) -> Result<Outcome, Box<dyn Error>> {
     //     let outcome = self.determine_outcome(accept, best, curr, cand, rng)?;
     //
     //     if let Some(listener) = self.listener.as_mut() {
@@ -386,17 +378,14 @@ impl<S: State> Alns<S> {
     //     Ok(outcome)
     // }
 
-    fn determine_outcome<Accept>(
+    fn determine_outcome(
         &mut self,
-        accept: &mut Accept,
+        accept: &mut dyn AcceptanceCriterion<S>,
         best: &S,
         curr: &S,
         cand: &S,
         rng: &mut dyn Rng,
-    ) -> Result<Outcome, Box<dyn Error>>
-    where
-        Accept: AcceptanceCriterion<S>,
-    {
+    ) -> Result<Outcome, Box<dyn Error>> {
         let mut outcome = Outcome::Reject;
 
         if accept.accept(rng, best, curr, cand)? {
