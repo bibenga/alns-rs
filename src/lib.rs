@@ -153,7 +153,7 @@ impl Statistics {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct ObjectiveRecord {
     pub elapsed_time: Duration,
     pub objective: f64,
@@ -207,18 +207,10 @@ where
     }
 }
 
+#[derive(Default)]
 pub struct DebugListener {
     count: u64,
     best_count: u64,
-}
-
-impl DebugListener {
-    pub fn new() -> Self {
-        Self {
-            count: 0,
-            best_count: 0,
-        }
-    }
 }
 
 impl<S: State> Listener<S> for DebugListener {
@@ -330,7 +322,11 @@ impl<S: State> Alns<S> {
             let destroyed = self.destroy_operators[d_idx].destroy(&curr, rng)?;
             let cand = self.repair_operators[r_idx].repair(destroyed, rng)?;
 
-            let outcome = self.eval_cand(accept, &best, &curr, &cand, rng)?;
+            // let outcome = self.eval_cand(accept, &best, &curr, &cand, rng)?;
+            let outcome = self.determine_outcome(accept, &best, &curr, &cand, rng)?;
+            if let Some(listener) = self.listener.as_mut() {
+                listener.on_outcome(outcome, &cand)?;
+            }
 
             select.update(&cand, d_idx, r_idx, outcome)?;
 
@@ -360,25 +356,25 @@ impl<S: State> Alns<S> {
         Ok((best, stats))
     }
 
-    fn eval_cand<Accept>(
-        &mut self,
-        accept: &mut Accept,
-        best: &S,
-        curr: &S,
-        cand: &S,
-        rng: &mut dyn Rng,
-    ) -> Result<Outcome, Box<dyn Error>>
-    where
-        Accept: AcceptanceCriterion<S>,
-    {
-        let outcome = self.determine_outcome(accept, best, curr, cand, rng)?;
-
-        if let Some(listener) = self.listener.as_mut() {
-            listener.on_outcome(outcome, cand)?;
-        }
-
-        Ok(outcome)
-    }
+    // fn eval_cand<Accept>(
+    //     &mut self,
+    //     accept: &mut Accept,
+    //     best: &S,
+    //     curr: &S,
+    //     cand: &S,
+    //     rng: &mut dyn Rng,
+    // ) -> Result<Outcome, Box<dyn Error>>
+    // where
+    //     Accept: AcceptanceCriterion<S>,
+    // {
+    //     let outcome = self.determine_outcome(accept, best, curr, cand, rng)?;
+    //
+    //     if let Some(listener) = self.listener.as_mut() {
+    //         listener.on_outcome(outcome, cand)?;
+    //     }
+    //
+    //     Ok(outcome)
+    // }
 
     fn determine_outcome<Accept>(
         &mut self,
