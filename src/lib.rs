@@ -188,10 +188,8 @@ impl fmt::Display for OperatorCounts {
     }
 }
 
-// pub type Listener<S> = dyn FnMut(Outcome, &S) -> Result<(), Box<dyn Error>>;
-
 pub trait Listener<S: State> {
-    fn apply(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>>;
+    fn on_outcome(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>>;
 }
 
 impl<S, F> Listener<S> for F
@@ -199,7 +197,7 @@ where
     S: State,
     F: FnMut(Outcome, &S) -> Result<(), Box<dyn Error>>,
 {
-    fn apply(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>> {
+    fn on_outcome(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>> {
         self(outcome, state)
     }
 }
@@ -332,7 +330,7 @@ impl<S: State> Alns<S> {
         let outcome = self.determine_outcome(accept, best, curr, cand)?;
 
         if let Some(listener) = self.listener.as_mut() {
-            listener.apply(outcome, cand)?;
+            listener.on_outcome(outcome, cand)?;
         }
 
         Ok(outcome)
