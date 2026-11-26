@@ -1,7 +1,7 @@
 use alns::accept::hillclimbing::HillClimbing;
 use alns::select::roulettewheel::RouletteWheel;
 use alns::stop::maxiterations::MaxIterations;
-use alns::{Alns, Operator, State};
+use alns::{Alns, DestroyOperator, RepairOperator, State};
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
@@ -26,20 +26,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut rng = StdRng::seed_from_u64(12);
 
     let init_sol = TspState::new(nodes, dists);
-    let init_sol = greedy_repair(&init_sol, &mut rng)?;
+    let init_sol = greedy_repair(init_sol, &mut rng)?;
 
     println!("optimal solution: 564");
     println!("initial solution: {:.4}", init_sol.objective());
 
     let destroy_operator_names = ["randomRemoval", "pathRemoval", "worstRemoval"];
-    let destroy_operators: Vec<Box<dyn Operator<TspState>>> = vec![
+    let destroy_operators: Vec<Box<dyn DestroyOperator<TspState>>> = vec![
         Box::new(random_removal),
         Box::new(path_removal),
         Box::new(worst_removal),
     ];
 
     let repair_operator_names = ["greedyRepair"];
-    let repair_operators: Vec<Box<dyn Operator<TspState>>> = vec![Box::new(greedy_repair)];
+    let repair_operators: Vec<Box<dyn RepairOperator<TspState>>> = vec![Box::new(greedy_repair)];
 
     let mut sel = RouletteWheel::new(
         [3.0, 2.0, 1.0, 0.5],
@@ -341,31 +341,29 @@ impl State for TspState {
 // Repair operators
 // -----------------------------------------------------------------------------
 
-fn greedy_repair(state: &TspState, rng: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
-    let mut current = state.fork();
+fn greedy_repair(mut destroyed: TspState, rng: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
+    let mut visited = vec![false; destroyed.nodes.len()];
 
-    let mut visited = vec![false; current.nodes.len()];
-
-    for &v in current.edges.values() {
+    for &v in destroyed.edges.values() {
         visited[v] = true;
     }
 
-    let mut nodes = current.nodes.to_vec();
+    let mut nodes = destroyed.nodes.to_vec();
     nodes.shuffle(rng);
 
-    while current.edges.len() != current.nodes.len() {
+    while destroyed.edges.len() != destroyed.nodes.len() {
         let node = nodes
             .iter()
             .copied()
-            .find(|other| !current.edges.contains_key(other))
+            .find(|other| !destroyed.edges.contains_key(other))
             .ok_or_else(|| std::io::Error::other("node not found"))?;
 
-        let unvisited: Vec<usize> = current
+        let unvisited: Vec<usize> = destroyed
             .nodes
             .iter()
             .copied()
             .filter(|&other| {
-                other != node && !visited[other] && !would_form_subcycle(node, other, &current)
+                other != node && !visited[other] && !would_form_subcycle(node, other, &destroyed)
             })
             .collect();
 
@@ -375,14 +373,14 @@ fn greedy_repair(state: &TspState, rng: &mut dyn Rng) -> Result<TspState, Box<dy
 
         let nearest = *unvisited
             .iter()
-            .min_by(|&&a, &&b| current.dists[node][a].total_cmp(&current.dists[node][b]))
+            .min_by(|&&a, &&b| destroyed.dists[node][a].total_cmp(&destroyed.dists[node][b]))
             .unwrap();
 
-        current.edges.insert(node, nearest);
+        destroyed.edges.insert(node, nearest);
         visited[nearest] = true;
     }
 
-    Ok(current)
+    Ok(destroyed)
 }
 
 fn would_form_subcycle(from_node: usize, mut to_node: usize, state: &TspState) -> bool {

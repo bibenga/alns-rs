@@ -65,16 +65,30 @@ pub trait OperatorSelectionScheme<S: State> {
     ) -> Result<(usize, usize), Box<dyn Error>>;
 }
 
-pub trait Operator<S: State> {
-    fn apply(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+pub trait DestroyOperator<S: State> {
+    fn destroy(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 }
 
-impl<S, F> Operator<S> for F
+impl<S, F> DestroyOperator<S> for F
 where
     S: State,
     F: FnMut(&S, &mut dyn Rng) -> Result<S, Box<dyn Error>>,
 {
-    fn apply(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>> {
+    fn destroy(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>> {
+        self(state, rng)
+    }
+}
+
+pub trait RepairOperator<S: State> {
+    fn repair(&mut self, state: S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+}
+
+impl<S, F> RepairOperator<S> for F
+where
+    S: State,
+    F: FnMut(S, &mut dyn Rng) -> Result<S, Box<dyn Error>>,
+{
+    fn repair(&mut self, state: S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>> {
         self(state, rng)
     }
 }
@@ -228,15 +242,15 @@ pub struct Alns<S: State> {
     rng: Box<dyn Rng>,
     collect_objectives: bool,
     listener: Option<Box<dyn Listener<S>>>,
-    destroy_operators: Vec<Box<dyn Operator<S>>>,
-    repair_operators: Vec<Box<dyn Operator<S>>>,
+    destroy_operators: Vec<Box<dyn DestroyOperator<S>>>,
+    repair_operators: Vec<Box<dyn RepairOperator<S>>>,
 }
 
 impl<S: State> Alns<S> {
     pub fn new(
         rng: impl Rng + 'static,
-        destroy_operators: Vec<Box<dyn Operator<S>>>,
-        repair_operators: Vec<Box<dyn Operator<S>>>,
+        destroy_operators: Vec<Box<dyn DestroyOperator<S>>>,
+        repair_operators: Vec<Box<dyn RepairOperator<S>>>,
     ) -> Self {
         Self {
             rng: Box::new(rng),
@@ -248,8 +262,8 @@ impl<S: State> Alns<S> {
     }
 
     pub fn new_default(
-        destroy_operators: Vec<Box<dyn Operator<S>>>,
-        repair_operators: Vec<Box<dyn Operator<S>>>,
+        destroy_operators: Vec<Box<dyn DestroyOperator<S>>>,
+        repair_operators: Vec<Box<dyn RepairOperator<S>>>,
     ) -> Self {
         let rng = rand::make_rng::<rand::rngs::StdRng>();
         Self::new(rng, destroy_operators, repair_operators)
@@ -257,11 +271,11 @@ impl<S: State> Alns<S> {
 }
 
 impl<S: State> Alns<S> {
-    pub fn add_destroy_operator<O: Operator<S> + 'static>(&mut self, operator: O) {
+    pub fn add_destroy_operator<O: DestroyOperator<S> + 'static>(&mut self, operator: O) {
         self.destroy_operators.push(Box::new(operator));
     }
 
-    pub fn add_repair_operator<O: Operator<S> + 'static>(&mut self, operator: O) {
+    pub fn add_repair_operator<O: RepairOperator<S> + 'static>(&mut self, operator: O) {
         self.repair_operators.push(Box::new(operator));
     }
 
@@ -305,8 +319,8 @@ impl<S: State> Alns<S> {
 
             // debug!(destroy = d_idx, repair = r_idx, "Selected operators");
 
-            let destroyed = self.destroy_operators[d_idx].apply(&curr, &mut *self.rng)?;
-            let cand = self.repair_operators[r_idx].apply(&destroyed, &mut *self.rng)?;
+            let destroyed = self.destroy_operators[d_idx].destroy(&curr, &mut *self.rng)?;
+            let cand = self.repair_operators[r_idx].repair(destroyed, &mut *self.rng)?;
 
             let outcome = self.eval_cand(accept, &best, &curr, &cand)?;
 
