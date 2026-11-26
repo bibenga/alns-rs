@@ -54,7 +54,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut alns = Alns::new(rnd, destroy_operators, repair_operators);
 
-    // alns.set_listener(|outcome, state| {
+    // alns.add_destroy_operator(random_removal);
+    // alns.add_destroy_operator(path_removal);
+    // alns.add_destroy_operator(worst_removal);
+
+    // alns.set_listener(|outcome, state: &TspState| {
     //     println!("{}: {}", outcome, state.objective());
     //     Ok(())
     // });

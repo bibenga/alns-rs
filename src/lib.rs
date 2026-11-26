@@ -30,7 +30,7 @@ impl fmt::Display for Outcome {
     }
 }
 
-pub trait State {
+pub trait State: Clone {
     fn objective(&self) -> f64;
 }
 
@@ -188,12 +188,26 @@ impl fmt::Display for OperatorCounts {
     }
 }
 
-pub type Listener<S> = Box<dyn FnMut(Outcome, &S) -> Result<(), Box<dyn Error>>>;
+// pub type Listener<S> = dyn FnMut(Outcome, &S) -> Result<(), Box<dyn Error>>;
+
+pub trait Listener<S: State> {
+    fn apply(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>>;
+}
+
+impl<S, F> Listener<S> for F
+where
+    S: State,
+    F: FnMut(Outcome, &S) -> Result<(), Box<dyn Error>>,
+{
+    fn apply(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>> {
+        self(outcome, state)
+    }
+}
 
 pub struct Alns<S: State> {
     rnd: Box<dyn Rng>,
     collect_objectives: bool,
-    listener: Option<Listener<S>>,
+    listener: Option<Box<dyn Listener<S>>>,
     destroy_operators: Vec<Box<dyn Operator<S>>>,
     repair_operators: Vec<Box<dyn Operator<S>>>,
 }
@@ -222,17 +236,22 @@ impl<S: State> Alns<S> {
     }
 }
 
-impl<S: State + Clone> Alns<S> {
-    pub fn set_listener(
-        &mut self,
-        f: impl FnMut(Outcome, &S) -> Result<(), Box<dyn Error>> + 'static,
-    ) {
-        self.listener = Some(Box::new(f));
+impl<S: State> Alns<S> {
+    pub fn add_destroy_operator<O: Operator<S> + 'static>(&mut self, operator: O) {
+        self.destroy_operators.push(Box::new(operator));
     }
 
-    pub fn clear_listener(&mut self) {
-        self.listener = None;
+    pub fn add_repair_operator<O: Operator<S> + 'static>(&mut self, operator: O) {
+        self.repair_operators.push(Box::new(operator));
     }
+
+    pub fn set_listener<L: Listener<S> + 'static>(&mut self, listener: L) {
+        self.listener = Some(Box::new(listener));
+    }
+
+    // pub fn clear_listener(&mut self) {
+    //     self.listener = None;
+    // }
 
     pub fn iterate(
         &mut self,
@@ -313,7 +332,7 @@ impl<S: State + Clone> Alns<S> {
         let outcome = self.determine_outcome(accept, best, curr, cand)?;
 
         if let Some(listener) = self.listener.as_mut() {
-            listener(outcome, cand)?;
+            listener.apply(outcome, cand)?;
         }
 
         Ok(outcome)
