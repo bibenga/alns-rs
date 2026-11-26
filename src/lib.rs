@@ -207,22 +207,32 @@ where
     }
 }
 
-#[derive(Default)]
 pub struct DebugListener {
-    count: u64,
+    start: Instant,
+    current_iteration: u64,
     best_count: u64,
+}
+
+impl DebugListener {
+    pub fn new() -> Self {
+        Self {
+            start: Instant::now(),
+            current_iteration: 0,
+            best_count: 0,
+        }
+    }
 }
 
 impl<S: State> Listener<S> for DebugListener {
     fn on_outcome(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>> {
-        self.count += 1;
+        self.current_iteration += 1;
         if outcome == Outcome::Best {
             self.best_count += 1;
             println!(
-                "{} #{}/{}: {}",
-                outcome,
+                "best #{:<4} | iter {:>8} | {:>9.2?} | obj = {:.4}",
                 self.best_count,
-                self.count,
+                self.current_iteration,
+                self.start.elapsed(),
                 state.objective()
             );
         }

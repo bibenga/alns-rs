@@ -53,6 +53,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut stop = MaxIterations::new(2000);
 
     let mut alns = Alns::new_with_operators(destroy_operators, repair_operators);
+    // alns.enable_objective_collecting();
 
     // alns.add_destroy_operator(random_removal);
     // alns.add_destroy_operator(path_removal);
@@ -100,7 +101,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         for (i, record) in stat.objectives().iter().enumerate() {
             println!(
-                "{:4}: {:>12?} - {:.4}",
+                "{:4}: {:>9.2?} - {:.4}",
                 i, record.elapsed_time, record.objective,
             );
         }
