@@ -6,7 +6,6 @@ use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
 use rustc_hash::FxHashMap;
-use std::cell::Cell;
 use std::cmp::max;
 use std::collections::HashMap;
 use std::error::Error;
@@ -285,7 +284,7 @@ struct TspState {
     nodes: Arc<Vec<usize>>,
     dists: Arc<Vec<Vec<f64>>>,
     edges: FxHashMap<usize, usize>,
-    objective_cache: Cell<f64>,
+    route_length: f64,
 }
 
 impl TspState {
@@ -294,7 +293,7 @@ impl TspState {
             nodes: Arc::new(nodes),
             dists: Arc::new(dists),
             edges: FxHashMap::default(),
-            objective_cache: Cell::new(f64::NAN),
+            route_length: f64::NAN,
         }
     }
 
@@ -303,37 +302,36 @@ impl TspState {
             nodes: self.nodes.clone(),
             dists: self.dists.clone(),
             edges: self.edges.clone(),
-            objective_cache: Cell::new(f64::NAN),
+            route_length: f64::NAN,
         }
     }
-}
 
-impl State for TspState {
-    fn objective(&self) -> f64 {
-        let cached = self.objective_cache.get();
-        if !cached.is_nan() {
-            return cached;
-        }
+    // fn reset_length(&mut self) {
+    //     self.route_length = f64::NAN;
+    // }
 
+    fn calculate_length(&mut self) {
         let mut total = 0.0;
         let mut from = 0;
         for _ in 0..self.nodes.len() {
             let Some(&to) = self.edges.get(&from) else {
-                self.objective_cache.set(f64::INFINITY);
-                return f64::INFINITY;
+                self.route_length = f64::INFINITY;
+                return;
             };
 
             total += self.dists[from][to];
             from = to;
 
             if from == 0 {
-                self.objective_cache.set(total);
-                return total;
+                self.route_length = total;
             }
         }
+    }
+}
 
-        self.objective_cache.set(f64::INFINITY);
-        f64::INFINITY
+impl State for TspState {
+    fn objective(&self) -> f64 {
+        self.route_length
     }
 }
 
@@ -380,7 +378,11 @@ fn greedy_repair(mut destroyed: TspState, rng: &mut dyn Rng) -> Result<TspState,
         visited[nearest] = true;
     }
 
-    Ok(destroyed)
+    let mut repaired = destroyed;
+
+    repaired.calculate_length();
+
+    Ok(repaired)
 }
 
 fn would_form_subcycle(from_node: usize, mut to_node: usize, state: &TspState) -> bool {
