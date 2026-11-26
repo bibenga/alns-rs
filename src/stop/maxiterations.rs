@@ -19,7 +19,7 @@ impl MaxIterations {
 impl<S: State> StoppingCriterion<S> for MaxIterations {
     fn done(
         &mut self,
-        _rnd: &mut dyn Rng,
+        _rng: &mut dyn Rng,
         _best: &S,
         _current: &S,
     ) -> Result<bool, Box<dyn Error>> {

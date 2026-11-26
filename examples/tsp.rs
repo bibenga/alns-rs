@@ -23,10 +23,10 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let nodes: Vec<usize> = (0..COORDS.len()).collect();
 
-    let mut rnd = StdRng::seed_from_u64(12);
+    let mut rng = StdRng::seed_from_u64(12);
 
     let init_sol = TspState::new(nodes, dists);
-    let init_sol = greedy_repair(&init_sol, &mut rnd)?;
+    let init_sol = greedy_repair(&init_sol, &mut rng)?;
 
     println!("optimal solution: 564");
     println!("initial solution: {:.4}", init_sol.objective());
@@ -52,7 +52,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut accept = HillClimbing::new();
     let mut stop = MaxIterations::new(2000);
 
-    let mut alns = Alns::new(rnd, destroy_operators, repair_operators);
+    let mut alns = Alns::new(rng, destroy_operators, repair_operators);
 
     // alns.add_destroy_operator(random_removal);
     // alns.add_destroy_operator(path_removal);
@@ -341,7 +341,7 @@ impl State for TspState {
 // Repair operators
 // -----------------------------------------------------------------------------
 
-fn greedy_repair(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
+fn greedy_repair(state: &TspState, rng: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut current = state.fork();
 
     let mut visited = vec![false; current.nodes.len()];
@@ -351,7 +351,7 @@ fn greedy_repair(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dy
     }
 
     let mut nodes = current.nodes.to_vec();
-    nodes.shuffle(rnd);
+    nodes.shuffle(rng);
 
     while current.edges.len() != current.nodes.len() {
         let node = nodes
@@ -413,7 +413,7 @@ fn edges_to_remove(state: &TspState) -> usize {
     max(n, 1)
 }
 
-fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
+fn random_removal(state: &TspState, rng: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.fork();
 
     let to_remove = edges_to_remove(&destroyed);
@@ -421,7 +421,7 @@ fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<d
     let mut removed = 0;
 
     while removed != to_remove {
-        let idx = rnd.random_range(0..destroyed.nodes.len());
+        let idx = rng.random_range(0..destroyed.nodes.len());
         let node = destroyed.nodes[idx];
 
         if destroyed.edges.remove(&node).is_some() {
@@ -432,10 +432,10 @@ fn random_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<d
     Ok(destroyed)
 }
 
-fn path_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
+fn path_removal(state: &TspState, rng: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.fork();
 
-    let node_idx = rnd.random_range(0..destroyed.nodes.len());
+    let node_idx = rng.random_range(0..destroyed.nodes.len());
     let mut node = destroyed.nodes[node_idx];
 
     let to_remove = edges_to_remove(&destroyed);
@@ -452,7 +452,7 @@ fn path_removal(state: &TspState, rnd: &mut dyn Rng) -> Result<TspState, Box<dyn
     Ok(destroyed)
 }
 
-fn worst_removal(state: &TspState, _rnd: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
+fn worst_removal(state: &TspState, _rng: &mut dyn Rng) -> Result<TspState, Box<dyn Error>> {
     let mut destroyed = state.fork();
 
     let mut worst_edges = destroyed.nodes.to_vec();

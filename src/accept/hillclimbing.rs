@@ -14,7 +14,7 @@ impl HillClimbing {
 impl<S: State> AcceptanceCriterion<S> for HillClimbing {
     fn accept(
         &mut self,
-        _rnd: &mut dyn Rng,
+        _rng: &mut dyn Rng,
         _best: &S,
         current: &S,
         candidate: &S,

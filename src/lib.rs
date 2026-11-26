@@ -37,7 +37,7 @@ pub trait State: Clone {
 pub trait AcceptanceCriterion<S: State> {
     fn accept(
         &mut self,
-        rnd: &mut dyn Rng,
+        rng: &mut dyn Rng,
         best: &S,
         current: &S,
         candidate: &S,
@@ -45,13 +45,13 @@ pub trait AcceptanceCriterion<S: State> {
 }
 
 pub trait StoppingCriterion<S: State> {
-    fn done(&mut self, rnd: &mut dyn Rng, best: &S, current: &S) -> Result<bool, Box<dyn Error>>;
+    fn done(&mut self, rng: &mut dyn Rng, best: &S, current: &S) -> Result<bool, Box<dyn Error>>;
 }
 
 pub trait OperatorSelectionScheme<S: State> {
     fn select(
         &mut self,
-        rnd: &mut dyn Rng,
+        rng: &mut dyn Rng,
         best: &S,
         current: &S,
     ) -> Result<(usize, usize), Box<dyn Error>>;
@@ -66,7 +66,7 @@ pub trait OperatorSelectionScheme<S: State> {
 }
 
 pub trait Operator<S: State> {
-    fn apply(&mut self, state: &S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+    fn apply(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 }
 
 impl<S, F> Operator<S> for F
@@ -74,17 +74,17 @@ where
     S: State,
     F: FnMut(&S, &mut dyn Rng) -> Result<S, Box<dyn Error>>,
 {
-    fn apply(&mut self, state: &S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>> {
-        self(state, rnd)
+    fn apply(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>> {
+        self(state, rng)
     }
 }
 
 // pub trait DestoryOperator<S: State> {
-//     fn apply(&mut self, state: &S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+//     fn apply(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 // }
 
 // pub trait RepairOperator<S: State> {
-//     fn apply(&mut self, state: &mut S, rnd: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
+//     fn apply(&mut self, state: &mut S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 // }
 
 /// Statistics collected while running ALNS.
@@ -233,7 +233,7 @@ impl<S: State> Listener<S> for DebugListener {
 }
 
 pub struct Alns<S: State> {
-    rnd: Box<dyn Rng>,
+    rng: Box<dyn Rng>,
     collect_objectives: bool,
     listener: Option<Box<dyn Listener<S>>>,
     destroy_operators: Vec<Box<dyn Operator<S>>>,
@@ -242,12 +242,12 @@ pub struct Alns<S: State> {
 
 impl<S: State> Alns<S> {
     pub fn new(
-        rnd: impl Rng + 'static,
+        rng: impl Rng + 'static,
         destroy_operators: Vec<Box<dyn Operator<S>>>,
         repair_operators: Vec<Box<dyn Operator<S>>>,
     ) -> Self {
         Self {
-            rnd: Box::new(rnd),
+            rng: Box::new(rng),
             collect_objectives: false,
             listener: None,
             destroy_operators,
@@ -305,16 +305,16 @@ impl<S: State> Alns<S> {
         }
 
         loop {
-            if stop.done(&mut *self.rnd, &best, &curr)? {
+            if stop.done(&mut *self.rng, &best, &curr)? {
                 break;
             }
 
-            let (d_idx, r_idx) = select_op.select(&mut *self.rnd, &best, &curr)?;
+            let (d_idx, r_idx) = select_op.select(&mut *self.rng, &best, &curr)?;
 
             // debug!(destroy = d_idx, repair = r_idx, "Selected operators");
 
-            let destroyed = self.destroy_operators[d_idx].apply(&curr, &mut *self.rnd)?;
-            let cand = self.repair_operators[r_idx].apply(&destroyed, &mut *self.rnd)?;
+            let destroyed = self.destroy_operators[d_idx].apply(&curr, &mut *self.rng)?;
+            let cand = self.repair_operators[r_idx].apply(&destroyed, &mut *self.rng)?;
 
             let outcome = self.eval_cand(accept, &best, &curr, &cand)?;
 
@@ -371,7 +371,7 @@ impl<S: State> Alns<S> {
     ) -> Result<Outcome, Box<dyn Error>> {
         let mut outcome = Outcome::Reject;
 
-        if accept.accept(&mut *self.rnd, best, curr, cand)? {
+        if accept.accept(&mut *self.rng, best, curr, cand)? {
             // accept candidate
             outcome = Outcome::Accept;
 

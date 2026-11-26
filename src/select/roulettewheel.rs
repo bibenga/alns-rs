@@ -95,11 +95,11 @@ impl RouletteWheel {
 impl<S: State> OperatorSelectionScheme<S> for RouletteWheel {
     fn select(
         &mut self,
-        rnd: &mut dyn Rng,
+        rng: &mut dyn Rng,
         _best: &S,
         _current: &S,
     ) -> Result<(usize, usize), Box<dyn Error>> {
-        let d_idx = weighted_random_index(rnd, &self.d_weights);
+        let d_idx = weighted_random_index(rng, &self.d_weights);
 
         if let Some(coupling) = &self.op_coupling {
             self.coupled_r_indices.clear();
@@ -112,11 +112,11 @@ impl<S: State> OperatorSelectionScheme<S> for RouletteWheel {
                 }
             }
 
-            let r_idx = self.coupled_r_indices[weighted_random_index(rnd, &self.coupled_r_weights)];
+            let r_idx = self.coupled_r_indices[weighted_random_index(rng, &self.coupled_r_weights)];
 
             Ok((d_idx, r_idx))
         } else {
-            let r_idx = weighted_random_index(rnd, &self.r_weights);
+            let r_idx = weighted_random_index(rng, &self.r_weights);
 
             Ok((d_idx, r_idx))
         }
