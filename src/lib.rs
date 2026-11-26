@@ -1,4 +1,3 @@
-use rand::make_rng;
 use rand_core::Rng;
 use std::error::Error;
 use std::fmt;
@@ -218,7 +217,7 @@ impl<S: State> Alns<S> {
         destroy_operators: Vec<Box<dyn Operator<S>>>,
         repair_operators: Vec<Box<dyn Operator<S>>>,
     ) -> Self {
-        let rng: rand::rngs::SmallRng = make_rng();
+        let rng = rand::make_rng::<rand::rngs::StdRng>();
         Self::new(rng, destroy_operators, repair_operators)
     }
 }
