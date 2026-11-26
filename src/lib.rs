@@ -45,8 +45,7 @@ pub trait AcceptanceCriterion<S: State> {
 }
 
 pub trait StoppingCriterion<S: State> {
-    fn is_done(&mut self, rnd: &mut dyn Rng, best: &S, current: &S)
-    -> Result<bool, Box<dyn Error>>;
+    fn done(&mut self, rnd: &mut dyn Rng, best: &S, current: &S) -> Result<bool, Box<dyn Error>>;
 }
 
 pub trait OperatorSelectionScheme<S: State> {
@@ -221,7 +220,13 @@ impl<S: State> Listener<S> for DebugListener {
         self.count += 1;
         if outcome == Outcome::Best {
             self.best_count += 1;
-            println!("{} #{}/{}: {}", outcome, self.best_count, self.count, state.objective());
+            println!(
+                "{} #{}/{}: {}",
+                outcome,
+                self.best_count,
+                self.count,
+                state.objective()
+            );
         }
         Ok(())
     }
@@ -300,7 +305,7 @@ impl<S: State> Alns<S> {
         }
 
         loop {
-            if stop.is_done(&mut *self.rnd, &best, &curr)? {
+            if stop.done(&mut *self.rnd, &best, &curr)? {
                 break;
             }
 
