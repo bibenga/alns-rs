@@ -247,10 +247,6 @@ impl<S: State> Alns<S> {
         self.listener = Some(Box::new(listener));
     }
 
-    // pub fn clear_listener(&mut self) {
-    //     self.listener = None;
-    // }
-
     pub fn iterate(
         &mut self,
         init_sol: S,
