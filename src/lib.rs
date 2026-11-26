@@ -213,13 +213,19 @@ pub struct DebugListener {
     best_count: u64,
 }
 
-impl DebugListener {
-    pub fn new() -> Self {
+impl Default for DebugListener {
+    fn default() -> Self {
         Self {
             start: Instant::now(),
             current_iteration: 0,
             best_count: 0,
         }
+    }
+}
+
+impl DebugListener {
+    pub fn new() -> Self {
+        Self::default()
     }
 }
 
@@ -247,14 +253,20 @@ pub struct Alns<S: State> {
     repair_operators: Vec<Box<dyn RepairOperator<S>>>,
 }
 
-impl<S: State> Alns<S> {
-    pub fn new() -> Self {
+impl<S: State> Default for Alns<S> {
+    fn default() -> Self {
         Self {
             collect_objectives: false,
             listener: None,
             destroy_operators: Vec::new(),
             repair_operators: Vec::new(),
         }
+    }
+}
+
+impl<S: State> Alns<S> {
+    pub fn new() -> Self {
+        Self::default()
     }
 
     pub fn new_with_operators(
