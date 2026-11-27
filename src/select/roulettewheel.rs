@@ -34,9 +34,7 @@ impl RouletteWheel {
             coupled_r_indices: Vec::with_capacity(num_repair),
             coupled_r_weights: Vec::with_capacity(num_repair),
         };
-
         scheme.validate()?;
-
         Ok(scheme)
     }
 

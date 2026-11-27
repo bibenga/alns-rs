@@ -79,6 +79,15 @@ where
     }
 }
 
+#[macro_export]
+macro_rules! destroy_operators {
+    ($($op:expr),* $(,)?) => {
+        ::std::vec![
+            $(::std::boxed::Box::new($op) as ::std::boxed::Box<dyn $crate::DestroyOperator<_>>),*
+        ]
+    };
+}
+
 pub trait RepairOperator<S: State> {
     fn repair(&mut self, state: S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 }
@@ -91,6 +100,15 @@ where
     fn repair(&mut self, state: S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>> {
         self(state, rng)
     }
+}
+
+#[macro_export]
+macro_rules! repair_operators {
+    ($($op:expr),* $(,)?) => {
+        ::std::vec![
+            $(::std::boxed::Box::new($op) as ::std::boxed::Box<dyn $crate::RepairOperator<_>>),*
+        ]
+    };
 }
 
 /// Statistics collected while running ALNS.

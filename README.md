@@ -28,20 +28,21 @@ use alns::Alns;
 
 let init_sol = MyProblemState::new(/* ... */);
 
-let destroy_operators = vec![destroy_operator1, destroy_operator2];
-let repair_operators = vec![repair_operator1, repair_operator2];
-
 let mut selector = RouletteWheel::new(
     [3.0, 2.0, 1.0, 0.5],
     0.8,
-    destroy_operators.len(),
-    repair_operators.len(),
+    2,
+    2,
     None,
 )?;
 let mut acceptor = HillClimbing::new();
 let mut stop = MaxIterations::new(2000);
 
 let mut solver = Alns::new_with_operators(destroy_operators, repair_operators);
-let (best, stat) = solver.iterate(init_sol, selector, acceptor, stop, rng)?;
+solver.add_destroy_operator(destroy_operator1);
+solver.add_destroy_operator(destroy_operator2);
+solver.add_repair_operator(repair_operator1);
+solver.add_repair_operator(repair_operator2);
+let (best, stat) = solver.iterate(&init_sol, &mut select, &mut accept, &mut stop, &mut rng))?;
 // do something with result
 ```

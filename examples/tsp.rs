@@ -1,7 +1,7 @@
 use alns::accept::hillclimbing::HillClimbing;
 use alns::select::roulettewheel::RouletteWheel;
 use alns::stop::maxiterations::MaxIterations;
-use alns::{Alns, DestroyOperator, RepairOperator, State};
+use alns::{Alns, State, destroy_operators, repair_operators};
 use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
@@ -31,14 +31,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("initial solution: {:.4}", init_sol.objective());
 
     let destroy_operator_names = ["randomRemoval", "pathRemoval", "worstRemoval"];
-    let destroy_operators: Vec<Box<dyn DestroyOperator<TspState>>> = vec![
-        Box::new(random_removal),
-        Box::new(path_removal),
-        Box::new(worst_removal),
-    ];
+    // let destroy_operators: Vec<Box<dyn DestroyOperator<TspState>>> = vec![
+    //     Box::new(random_removal),
+    //     Box::new(path_removal),
+    //     Box::new(worst_removal),
+    // ];
+    let destroy_operators = destroy_operators![random_removal, path_removal, worst_removal,];
 
     let repair_operator_names = ["greedyRepair"];
-    let repair_operators: Vec<Box<dyn RepairOperator<TspState>>> = vec![Box::new(greedy_repair)];
+    // let repair_operators: Vec<Box<dyn RepairOperator<TspState>>> = vec![Box::new(greedy_repair)];
+    let repair_operators = repair_operators![greedy_repair,];
 
     let mut select = RouletteWheel::new(
         [3.0, 2.0, 1.0, 0.5],
@@ -58,6 +60,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     // alns.add_destroy_operator(random_removal);
     // alns.add_destroy_operator(path_removal);
     // alns.add_destroy_operator(worst_removal);
+
+    // alns.add_repair_operator(greedy_repair);
 
     // alns.set_listener(|outcome, state: &TspState| {
     //     println!("{}: {}", outcome, state.objective());
