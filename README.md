@@ -31,17 +31,17 @@ let init_sol = MyProblemState::new(/* ... */);
 let destroy_operators = vec![destroy_operator1, destroy_operator2];
 let repair_operators = vec![repair_operator1, repair_operator2];
 
-let selector = RouletteWheel::new(
+let mut selector = RouletteWheel::new(
     [3.0, 2.0, 1.0, 0.5],
     0.8,
     destroy_operators.len(),
     repair_operators.len(),
     None,
 )?;
-let acceptor = HillClimbing::new();
-let stop = MaxIterations::new(2000);
+let mut acceptor = HillClimbing::new();
+let mut stop = MaxIterations::new(2000);
 
-let mut solver = Alns::new(rng, destroy_operators, repair_operators);
-let result = solver.iterate(init_sol, selector, acceptor, stop)?;
+let mut solver = Alns::new_with_operators(destroy_operators, repair_operators);
+let (best, stat) = solver.iterate(init_sol, selector, acceptor, stop, rng)?;
 // do something with result
 ```
