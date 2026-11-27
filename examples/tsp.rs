@@ -54,7 +54,9 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let mut stop = MaxIterations::new(2000);
 
+    // let mut alns: Alns<TspState> = Alns::new();
     let mut alns = Alns::new_with_operators(destroy_operators, repair_operators);
+
     // alns.enable_objective_collecting();
 
     // alns.add_destroy_operator(random_removal);

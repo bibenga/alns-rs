@@ -38,7 +38,7 @@ let mut selector = RouletteWheel::new(
 let mut acceptor = HillClimbing::new();
 let mut stop = MaxIterations::new(2000);
 
-let mut solver = Alns::new_with_operators(destroy_operators, repair_operators);
+let mut solver: Alns<MyProblemState> = Alns::new();
 solver.add_destroy_operator(destroy_operator1);
 solver.add_destroy_operator(destroy_operator2);
 solver.add_repair_operator(repair_operator1);
