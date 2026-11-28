@@ -314,26 +314,18 @@ impl TspState {
         }
     }
 
-    // fn reset_length(&mut self) {
-    //     self.route_length = f64::NAN;
-    // }
-
-    fn calculate_length(&mut self) {
-        let mut total = 0.0;
+    fn calculate_objective(&mut self) {
+        let mut v = 0.0;
         let mut from = 0;
-        for _ in 0..self.nodes.len() {
-            let Some(&to) = self.edges.get(&from) else {
-                self.route_length = f64::INFINITY;
-                return;
-            };
-
-            total += self.dists[from][to];
-            from = to;
-
-            if from == 0 {
-                self.route_length = total;
+        loop {
+            let to = self.edges[&from];
+            if to == 0 {
+                break;
             }
+            v += self.dists[from][to];
+            from = to;
         }
+        self.route_length = v;
     }
 }
 
@@ -388,7 +380,7 @@ fn greedy_repair(mut destroyed: TspState, rng: &mut dyn Rng) -> Result<TspState,
 
     let mut repaired = destroyed;
 
-    repaired.calculate_length();
+    repaired.calculate_objective();
 
     Ok(repaired)
 }
