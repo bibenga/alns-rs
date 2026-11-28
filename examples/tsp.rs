@@ -36,11 +36,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     //     Box::new(path_removal),
     //     Box::new(worst_removal),
     // ];
-    let destroy_operators = destroy_operators![random_removal, path_removal, worst_removal,];
+    let destroy_operators = destroy_operators![random_removal, path_removal, worst_removal];
 
     let repair_operator_names = ["greedyRepair"];
     // let repair_operators: Vec<Box<dyn RepairOperator<TspState>>> = vec![Box::new(greedy_repair)];
-    let repair_operators = repair_operators![greedy_repair,];
+    let repair_operators = repair_operators![greedy_repair];
 
     let mut select = RouletteWheel::new(
         [3.0, 2.0, 1.0, 0.5],
