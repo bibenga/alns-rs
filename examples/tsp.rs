@@ -317,6 +317,8 @@ impl TspState {
     fn calculate_objective(&mut self) {
         let mut v = 0.0;
         let mut from = 0;
+        let n = self.edges.len();
+        let mut steps: usize = 0;
         loop {
             let to = self.edges[&from];
             if to == 0 {
@@ -324,6 +326,14 @@ impl TspState {
             }
             v += self.dists[from][to];
             from = to;
+            steps += 1;
+            if steps > n {
+                panic!(
+                    "Algorithm bug: infinite loop detected in calculate_objective \
+                    (route exceeded {} steps, edges contain a cycle that does not return to node 0)",
+                    n
+                );
+            }
         }
         self.route_length = v;
     }
