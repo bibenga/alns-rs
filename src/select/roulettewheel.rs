@@ -11,8 +11,8 @@ pub struct RouletteWheel {
     op_coupling: Option<Vec<Vec<bool>>>,
     d_weights: Vec<f64>,
     r_weights: Vec<f64>,
-    coupled_r_indices: Vec<usize>,
-    coupled_r_weights: Vec<f64>,
+    coupled_r_indices: Option<Vec<usize>>,
+    coupled_r_weights: Option<Vec<f64>>,
 }
 
 impl RouletteWheel {
@@ -23,6 +23,7 @@ impl RouletteWheel {
         num_repair: usize,
         op_coupling: Option<Vec<Vec<bool>>>,
     ) -> Result<Self, Box<dyn Error>> {
+        let has_coupling = op_coupling.is_some();
         let scheme = Self {
             scores,
             decay,
@@ -31,8 +32,8 @@ impl RouletteWheel {
             op_coupling,
             d_weights: vec![1.0; num_destroy],
             r_weights: vec![1.0; num_repair],
-            coupled_r_indices: Vec::with_capacity(num_repair),
-            coupled_r_weights: Vec::with_capacity(num_repair),
+            coupled_r_indices: has_coupling.then(|| Vec::with_capacity(num_repair)),
+            coupled_r_weights: has_coupling.then(|| Vec::with_capacity(num_repair)),
         };
         scheme.validate()?;
         Ok(scheme)
@@ -99,18 +100,22 @@ impl<S: State> OperatorSelectionScheme<S> for RouletteWheel {
     ) -> Result<(usize, usize), Box<dyn Error>> {
         let d_idx = weighted_random_index(rng, &self.d_weights);
 
-        if let Some(coupling) = &self.op_coupling {
-            self.coupled_r_indices.clear();
-            self.coupled_r_weights.clear();
+        if let (Some(coupling), Some(coupled_r_indices), Some(coupled_r_weights)) = (
+            &self.op_coupling,
+            &mut self.coupled_r_indices,
+            &mut self.coupled_r_weights,
+        ) {
+            coupled_r_indices.clear();
+            coupled_r_weights.clear();
 
             for (i, &is_coupled) in coupling[d_idx].iter().enumerate() {
                 if is_coupled {
-                    self.coupled_r_indices.push(i);
-                    self.coupled_r_weights.push(self.r_weights[i]);
+                    coupled_r_indices.push(i);
+                    coupled_r_weights.push(self.r_weights[i]);
                 }
             }
 
-            let r_idx = self.coupled_r_indices[weighted_random_index(rng, &self.coupled_r_weights)];
+            let r_idx = coupled_r_indices[weighted_random_index(rng, &coupled_r_weights)];
 
             Ok((d_idx, r_idx))
         } else {
