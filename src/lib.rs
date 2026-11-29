@@ -117,7 +117,7 @@ pub struct Statistics {
     iteration_count: u64,
     total_runtime: Duration,
     collect_objectives: bool,
-    objectives: Vec<ObjectiveRecord>,
+    objectives: Option<Vec<ObjectiveRecord>>,
     destroy_operator_counts: Vec<OperatorCounts>,
     repair_operator_counts: Vec<OperatorCounts>,
 }
@@ -128,17 +128,19 @@ impl Statistics {
             iteration_count: 0,
             total_runtime: Duration::ZERO,
             collect_objectives,
-            objectives: Vec::new(),
+            objectives: collect_objectives.then(Vec::new),
             destroy_operator_counts: vec![OperatorCounts::default(); num_destroy],
             repair_operator_counts: vec![OperatorCounts::default(); num_repair],
         }
     }
 
     fn collect_objective(&mut self, elapsed_time: Duration, objective: f64) {
-        self.objectives.push(ObjectiveRecord {
-            elapsed_time,
-            objective,
-        });
+        if let Some(objectives) = &mut self.objectives {
+            objectives.push(ObjectiveRecord {
+                elapsed_time,
+                objective,
+            });
+        }
     }
 
     fn collect_operators(&mut self, d_idx: usize, r_idx: usize, outcome: Outcome) {
@@ -158,8 +160,12 @@ impl Statistics {
         self.collect_objectives
     }
 
+    // pub fn objectives(&self) -> Option<&[ObjectiveRecord]> {
+    //     self.objectives.as_deref()
+    // }
+
     pub fn objectives(&self) -> &[ObjectiveRecord] {
-        &self.objectives
+        self.objectives.as_deref().unwrap_or(&[])
     }
 
     pub fn destroy_operator_counts(&self) -> &[OperatorCounts] {
