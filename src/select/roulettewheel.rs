@@ -115,7 +115,7 @@ impl<S: State> OperatorSelectionScheme<S> for RouletteWheel {
                 }
             }
 
-            let r_idx = coupled_r_indices[weighted_random_index(rng, &coupled_r_weights)];
+            let r_idx = coupled_r_indices[weighted_random_index(rng, coupled_r_weights)];
 
             Ok((d_idx, r_idx))
         } else {

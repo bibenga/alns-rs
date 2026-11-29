@@ -3,9 +3,8 @@ use rand_core::Rng;
 use std::error::Error;
 
 pub struct LateAcceptanceHillClimbing {
-    pub greedy: bool,
-    pub better_history: bool,
-
+    greedy: bool,
+    better_history: bool,
     history: Vec<f64>,
     head: usize,
     size: usize,
