@@ -15,7 +15,13 @@ use std::sync::Arc;
 
 // https://alns.readthedocs.io/en/latest/examples/travelling_salesman_problem.html
 
+// cargo install flamegraph
 // cargo flamegraph --release --example tsp
+
+// sudo apt install linux-perf
+// cargo build --release --example tsp
+// perf record --call-graph dwarf -F 999 ./target/release/examples/tsp
+// perf report
 
 fn main() -> Result<(), Box<dyn Error>> {
     let dists = dists(COORDS);
