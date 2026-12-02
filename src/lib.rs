@@ -1,3 +1,6 @@
+pub mod alns;
+pub use alns::Alns;
+
 pub mod outcome;
 pub use outcome::Outcome;
 
@@ -21,8 +24,5 @@ pub use stop::stoppingcriterion::StoppingCriterion;
 
 pub mod listener;
 pub use listener::Listener;
-
-pub mod alns;
-pub use alns::Alns;
 
 mod math;
