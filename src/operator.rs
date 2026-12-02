@@ -1,6 +1,7 @@
 use crate::State;
 use rand_core::Rng;
 use std::error::Error;
+
 pub trait DestroyOperator<S: State> {
     fn destroy(&mut self, state: &S, rng: &mut dyn Rng) -> Result<S, Box<dyn Error>>;
 }
