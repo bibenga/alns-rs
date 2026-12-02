@@ -62,7 +62,7 @@ pub trait OperatorSelectionScheme<S: State> {
         delete_op_indx: usize,
         repair_op_indx: usize,
         outcome: Outcome,
-    ) -> Result<(usize, usize), Box<dyn Error>>;
+    ) -> Result<(), Box<dyn Error>>;
 }
 
 pub trait DestroyOperator<S: State> {

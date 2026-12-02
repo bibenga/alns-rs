@@ -131,7 +131,7 @@ impl<S: State> OperatorSelectionScheme<S> for RouletteWheel {
         delete_op_indx: usize,
         repair_op_indx: usize,
         outcome: Outcome,
-    ) -> Result<(usize, usize), Box<dyn Error>> {
+    ) -> Result<(), Box<dyn Error>> {
         let score = self.scores[outcome as usize];
 
         self.d_weights[delete_op_indx] *= self.decay;
@@ -140,6 +140,6 @@ impl<S: State> OperatorSelectionScheme<S> for RouletteWheel {
         self.r_weights[repair_op_indx] *= self.decay;
         self.r_weights[repair_op_indx] += (1.0 - self.decay) * score;
 
-        Ok((delete_op_indx, repair_op_indx))
+        Ok(())
     }
 }
