@@ -1,7 +1,6 @@
+use crate::{Outcome, State};
 use std::error::Error;
 use std::time::Instant;
-
-use crate::{Outcome, State};
 
 pub trait Listener<S: State> {
     fn on_outcome(&mut self, outcome: Outcome, state: &S) -> Result<(), Box<dyn Error>>;

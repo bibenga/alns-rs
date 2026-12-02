@@ -1,11 +1,10 @@
-use rand_core::Rng;
-use std::error::Error;
-use std::time::{Duration, Instant};
-
 use crate::{
     AcceptanceCriterion, DestroyOperator, Listener, OperatorSelectionScheme, Outcome,
     RepairOperator, State, Statistics, StoppingCriterion,
 };
+use rand_core::Rng;
+use std::error::Error;
+use std::time::{Duration, Instant};
 
 pub struct Alns<S: State> {
     collect_objectives: bool,

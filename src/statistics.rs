@@ -1,8 +1,7 @@
+use crate::Outcome;
 use std::fmt;
 use std::ops::{Index, IndexMut};
 use std::time::Duration;
-
-use crate::Outcome;
 
 /// Statistics collected while running ALNS.
 #[derive(Debug)]
