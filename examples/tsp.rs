@@ -23,9 +23,9 @@ use std::sync::Arc;
 // perf report
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let dists = dists(COORDS);
-
     let nodes: Vec<usize> = (0..COORDS.len()).collect();
+
+    let dists = dists(COORDS);
 
     let mut rng = StdRng::seed_from_u64(12);
 
