@@ -7,7 +7,6 @@ use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
 use rustc_hash::FxHashMap;
 use std::cmp::max;
-use std::collections::HashMap;
 use std::error::Error;
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -88,45 +87,29 @@ fn main() -> Result<(), Box<dyn Error>> {
         stat.total_runtime(),
     );
 
+    let destroy_operator_counts = stat.destroy_operator_counts();
     println!("  destroy operators");
     for (i, name) in destroy_operator_names.iter().enumerate() {
-        println!(
-            "    {}: {:>14}; {}",
-            i,
-            name,
-            stat.destroy_operator_counts()[i],
-        );
+        println!("    {}: {:>14}; {}", i, name, destroy_operator_counts[i],);
     }
 
+    let repair_operator_counts = stat.repair_operator_counts();
     println!("  repair operators");
     for (i, name) in repair_operator_names.iter().enumerate() {
-        println!(
-            "    {}: {:>14}; {}",
-            i,
-            name,
-            stat.repair_operator_counts()[i],
-        );
+        println!("    {}: {:>14}; {}", i, name, repair_operator_counts[i],);
     }
 
     if !stat.objectives().is_empty() {
         println!("objectives");
-
-        for (i, record) in stat.objectives().iter().enumerate() {
-            println!(
-                "{:4}: {:>9.2?} - {:.4}",
-                i, record.elapsed_time, record.objective,
-            );
+        for (i, o) in stat.objectives().iter().enumerate() {
+            println!("{:4}: {:>9.2?} - {:.4}", i, o.elapsed_time, o.objective,);
         }
     } else {
         println!("the objectives were not collected");
     }
 
     // fs::create_dir_all("examples/tsp")?;
-    // write_dot_file(
-    //     "examples/tsp/tsp.dot",
-    //     COORDS,
-    //     &best.edges,
-    // )?;
+    // write_dot_file("examples/tsp.dot", COORDS, &best.edges)?;
 
     Ok(())
 }
@@ -498,7 +481,7 @@ fn worst_removal(state: &TspState, _rng: &mut dyn Rng) -> Result<TspState, Box<d
 fn write_dot_file(
     filename: &str,
     nodes: &[[f64; 2]],
-    edges: &HashMap<usize, usize>,
+    edges: &FxHashMap<usize, usize>,
 ) -> Result<(), Box<dyn Error>> {
     const K: f64 = 3.0;
 
