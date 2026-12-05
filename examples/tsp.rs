@@ -7,6 +7,7 @@ use rand::seq::SliceRandom;
 use rand::{Rng, RngExt, SeedableRng};
 use rustc_hash::FxHashMap;
 use std::cmp::max;
+use std::env;
 use std::error::Error;
 use std::fs::File;
 use std::io::{BufWriter, Write};
@@ -23,6 +24,20 @@ use std::sync::Arc;
 // perf report
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let mut verbose = false;
+    let mut tsp = false;
+
+    for arg in env::args().skip(1) {
+        match arg.as_str() {
+            "-v" | "--verbose" => verbose = true,
+            "-t" | "--tsp" => tsp = true,
+            other => {
+                eprintln!("Неизвестный аргумент: {other}");
+                std::process::exit(1);
+            }
+        }
+    }
+
     let nodes: Vec<usize> = (0..COORDS.len()).collect();
 
     let dists = dists(COORDS);
@@ -61,6 +76,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // let mut alns: Alns<TspState> = Alns::new();
     let mut alns = Alns::new_with_operators(destroy_operators, repair_operators);
+    alns.set_objective_collecting(verbose);
 
     // alns.enable_objective_collecting();
 
@@ -109,7 +125,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     // fs::create_dir_all("examples/tsp")?;
-    // write_dot_file("examples/tsp.dot", COORDS, &best.edges)?;
+    if tsp {
+        write_dot_file("examples/tsp.dot", COORDS, &best.edges)?;
+    }
 
     Ok(())
 }

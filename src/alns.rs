@@ -43,8 +43,8 @@ impl<S: State> Alns<S> {
 }
 
 impl<S: State> Alns<S> {
-    pub fn enable_objective_collecting(&mut self) {
-        self.collect_objectives = true;
+    pub fn set_objective_collecting(&mut self, collect_objectives: bool) {
+        self.collect_objectives = collect_objectives;
     }
 
     pub fn add_destroy_operator<O: DestroyOperator<S> + 'static>(&mut self, operator: O) {
