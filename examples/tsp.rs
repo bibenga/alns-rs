@@ -90,19 +90,19 @@ fn main() -> Result<(), Box<dyn Error>> {
     let destroy_operator_counts = stat.destroy_operator_counts();
     println!("  destroy operators");
     for (i, name) in destroy_operator_names.iter().enumerate() {
-        println!("    {}: {:>14}; {}", i, name, destroy_operator_counts[i],);
+        println!("    {}: {:>14} - {}", i, name, destroy_operator_counts[i]);
     }
 
     let repair_operator_counts = stat.repair_operator_counts();
     println!("  repair operators");
     for (i, name) in repair_operator_names.iter().enumerate() {
-        println!("    {}: {:>14}; {}", i, name, repair_operator_counts[i],);
+        println!("    {}: {:>14} - {}", i, name, repair_operator_counts[i]);
     }
 
     if !stat.objectives().is_empty() {
         println!("objectives");
         for (i, o) in stat.objectives().iter().enumerate() {
-            println!("{:4}: {:>9.2?} - {:.4}", i, o.elapsed_time, o.objective,);
+            println!("{:4}: {:>9.2?} - {:.4}", i, o.elapsed_time, o.objective);
         }
     } else {
         println!("the objectives were not collected");
